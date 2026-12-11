@@ -179,7 +179,7 @@ public class TicketSCommands extends ListenerAdapter{
 			}
 			List<String> history = translateIntoHumanReadableMessages(msgHistory, cfg.getString("Bot.HashPassword"));
 			EmbedBuilder eb = new EmbedBuilder();
-			eb.setColor(event.getMember().getColor());
+			eb.setColor(event.getMember().getColors().getPrimary());
 			int pin = generateChatHTMLDocument(event.getJDA(), guild, creatorId, closedById, createdAt, closedAt, topic, closeReason, history, rating, ticketId);
 			eb.setTitle("Look Up Ticket here", "http://tickets.lotuscommunity.eu/ticket-" + ticketId + "-" + pin + ".html");
 			event.getHook().sendMessageEmbeds(eb.build()).queue();
@@ -685,7 +685,7 @@ public class TicketSCommands extends ListenerAdapter{
 						} catch (IOException e) {
 							e.printStackTrace();
 						}
-						addMessageHistory(event.getMember().getIdLong(), event.getMessage().getContentRaw(), channel.getIdLong(), hexColor(event.getMember().getColorRaw()), cfg.getString("Bot.HashPassword"));
+						addMessageHistory(event.getMember().getIdLong(), event.getMessage().getContentRaw(), channel.getIdLong(), hexColor(event.getMember().getColors().getPrimaryRaw()), cfg.getString("Bot.HashPassword"));
 					}
 				}
 			}
@@ -790,11 +790,12 @@ public class TicketSCommands extends ListenerAdapter{
 	
 	void addTicketToDB(long creatorId, long channelid, String topic) {
 		try {
-			PreparedStatement ps = MySQL.getConnection().prepareStatement("INSERT INTO bot_s_tickets(creatorId,createdAt,topic,channelId) VALUES (?,?,?,?)");
+			PreparedStatement ps = MySQL.getConnection().prepareStatement("INSERT INTO bot_s_tickets(creatorId,createdAt,topic,channelId, msg_history) VALUES (?,?,?,?,?)");
 			ps.setLong(1, creatorId);
 			ps.setLong(2, System.currentTimeMillis());
 			ps.setString(3, topic);
 			ps.setLong(4, channelid);
+			ps.setString(5, "");
 			ps.executeUpdate();
 			nextTicketId++;
 		} catch (SQLException e) {
@@ -950,6 +951,7 @@ public class TicketSCommands extends ListenerAdapter{
 			}else {
 				nextTicketId = 1;
 			}
+			Main.logger.info("[DEBUG] Last Ticket ID loaded: " + nextTicketId);
 			rs.close();
 			ps.close();
 		} catch (SQLException e) {
@@ -1038,7 +1040,7 @@ public class TicketSCommands extends ListenerAdapter{
 		html.append("        <div class=\"footer\">");
 		html.append("            <div class=\"footer-content\">");
 		html.append("                <p class=\"copyright\">2023 - <script>document.write(new Date().getFullYear())</script> <span id=\"currentYear\"></span> Lotus Gaming Community. All rights reserved.</p>");
-		html.append("                <p class=\"footer-info\">Designed and built with ❤️ by MauriceLPs</p>");
+		html.append("                <p class=\"footer-info\">Designed and built with ❤️ by Charlie R.</p>");
 		html.append("                <div class=\"social-icons\">");
 		
 		html.append("                    <a href=\"https://www.instagram.com/lotusgamingcommunity\" target=\"_blank\" title=\"Instagram\">");
