@@ -145,6 +145,7 @@ public class LotusManager {
 		ts3Query();
 		
 		Main.logger.info("Post-Initialisation took " + (System.currentTimeMillis() - current) + "ms.");
+		Main.logger.info("Done.");
 	}
 	
 	private void ts3Query() {
