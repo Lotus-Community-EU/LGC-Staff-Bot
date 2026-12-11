@@ -9,8 +9,6 @@ import java.util.stream.Stream;
 
 import org.simpleyaml.configuration.file.YamlFile;
 
-import com.github.theholywaffle.teamspeak3.api.wrapper.Message;
-
 import eu.lotusgaming.bot.main.LotusManager;
 import net.dv8tion.jda.api.OnlineStatus;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
