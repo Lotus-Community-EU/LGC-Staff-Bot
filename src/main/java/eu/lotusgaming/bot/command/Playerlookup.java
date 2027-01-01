@@ -75,7 +75,7 @@ public class Playerlookup extends ListenerAdapter {
 							eb.addField("Discord", savedUser.getAsMention(), false);
 						}
 					}
-					eb.setColor(member.getColor());
+					eb.setColor(member.getColors().getPrimary());
 					eb.setThumbnail("https://minotar.net/helm/" + mcp.getName() + "/256.png");
 					eb.setFooter("MC-Avatar provided by Minotar.net!", guild.getIconUrl());
 				}else {
