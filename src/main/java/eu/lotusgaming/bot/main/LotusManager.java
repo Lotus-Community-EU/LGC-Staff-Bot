@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Timer;
 
 import org.simpleyaml.configuration.file.YamlFile;
 
@@ -35,6 +36,7 @@ import eu.lotusgaming.bot.handlers.ReportHandler;
 import eu.lotusgaming.bot.handlers.Welcomer;
 import eu.lotusgaming.bot.handlers.modlog.ModlogController;
 import eu.lotusgaming.bot.handlers.modlog.category.ChannelEvents;
+import eu.lotusgaming.bot.misc.LFMAPI_Poller;
 import eu.lotusgaming.bot.misc.MySQL;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDAInfo;
@@ -143,6 +145,9 @@ public class LotusManager {
 		Playerlookup.initPlayers();
 		Serverlookup.initServers();
 		ts3Query();
+
+		Timer lfmPoller = new Timer();
+		lfmPoller.scheduleAtFixedRate(new LFMAPI_Poller(), 0, 1000 * 30); // Poll every 30 seconds
 		
 		Main.logger.info("Post-Initialisation took " + (System.currentTimeMillis() - current) + "ms.");
 		Main.logger.info("Done.");
