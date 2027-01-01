@@ -1,21 +1,12 @@
 //Created by Maurice H. at 02.08.2024
 package eu.lotusgaming.bot.handlers.modlog.category;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-
-import javax.imageio.ImageIO;
-
 import eu.lotusgaming.bot.handlers.modlog.ModlogController;
-import eu.lotusgaming.bot.main.LotusManager;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.events.role.RoleCreateEvent;
 import net.dv8tion.jda.api.events.role.RoleDeleteEvent;
-import net.dv8tion.jda.api.events.role.update.RoleUpdateColorEvent;
+import net.dv8tion.jda.api.events.role.update.RoleUpdateColorsEvent;
 import net.dv8tion.jda.api.events.role.update.RoleUpdateIconEvent;
 import net.dv8tion.jda.api.events.role.update.RoleUpdateNameEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
@@ -44,7 +35,7 @@ public class RoleEvents extends ListenerAdapter {
 		ModlogController.sendMessage(eb, guild);
 	}
 	
-	@Override
+	/*@Override DEPRECATED
 	public void onRoleUpdateColor(RoleUpdateColorEvent event) {
 		Guild guild = event.getGuild();
 		EmbedBuilder eb = ModlogController.baseEmbed(guild);
@@ -54,6 +45,19 @@ public class RoleEvents extends ListenerAdapter {
 		eb.setThumbnail("attachment://colorComparison.png");
 		eb.setColor(ModlogController.green);
 		ModlogController.sendMessageWithFile(eb, guild, compareImage, "colorComparison.png");
+	}*/
+
+	//TODO: Edit compareColors method to include secondary color as well and add it to the embed
+
+	@Override
+	public void onRoleUpdateColors(RoleUpdateColorsEvent event) {
+		Guild guild = event.getGuild();
+		EmbedBuilder eb = ModlogController.baseEmbed(guild);
+		eb.setTitle("Updated Role Color");
+		eb.setDescription("Role Name: " + event.getRole().getAsMention() + " \nRole Old Color (Primary): " + hexColor(event.getOldValue().getPrimaryRaw()) + " \nRole Old Color (Secondary): " + hexColor(event.getOldValue().getSecondaryRaw())
+		+ "\nRole New Color (Primary): " + hexColor(event.getNewValue().getPrimaryRaw()) + " \nRole New Color (Secondary): " + hexColor(event.getNewValue().getSecondaryRaw()));
+		eb.setColor(ModlogController.green);
+		ModlogController.sendMessage(eb, guild);	
 	}
 	
 	@Override
@@ -62,7 +66,6 @@ public class RoleEvents extends ListenerAdapter {
 		EmbedBuilder eb = ModlogController.baseEmbed(guild);
 		eb.setTitle("Updated Role Name");
 		eb.setDescription("Role Name: " + event.getRole().getAsMention() + " \nRole ID: " + event.getOldName());
-		eb.setThumbnail(event.getRole().getIcon().getIconUrl());
 		eb.setColor(ModlogController.green);
 		ModlogController.sendMessage(eb, guild);
 	}
@@ -71,14 +74,14 @@ public class RoleEvents extends ListenerAdapter {
 	public void onRoleUpdateIcon(RoleUpdateIconEvent event) {
 		Guild guild = event.getGuild();
 		EmbedBuilder eb = ModlogController.baseEmbed(guild);
-		eb.setTitle("Updated Role Name");
+		eb.setTitle("Updated Role Icon");
 		eb.setDescription("Role Name: " + event.getRole().getAsMention());
 		eb.setThumbnail(event.getNewIcon().getIconUrl());
 		eb.setColor(ModlogController.green);
 		ModlogController.sendMessage(eb, guild);
 	}
 	
-	private File compareColors(Color colorOld, Color colorNew, long roleId) {
+	/*private File compareColors(Color colorOld, Color colorNew, long roleId) {
 		int width = 512;
 		int height = 512;
 		
@@ -104,7 +107,7 @@ public class RoleEvents extends ListenerAdapter {
 			e.printStackTrace();
 		}
 		return file;
-	}
+	}*/
 	
 	private String hexColor(int color) {
 		return String.format("#%06X", (0xFFFFFF & color)).toLowerCase();
