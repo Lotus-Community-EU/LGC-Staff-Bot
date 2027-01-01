@@ -33,7 +33,7 @@ public class UserCommands extends ListenerAdapter{
 			}
 			List<String> list = new ArrayList<>();
 			EmbedBuilder eb = new EmbedBuilder();
-			eb.setColor(member.getColor());
+			eb.setColor(member.getColors().getPrimary());
 			if(targetMember.getUser().getDiscriminator().equalsIgnoreCase("0000")) {
 				eb.setAuthor(targetMember.getUser().getName(), targetMember.getEffectiveAvatarUrl());
 			}else {
