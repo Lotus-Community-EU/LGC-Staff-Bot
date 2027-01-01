@@ -29,7 +29,7 @@ public class ChannelEvents extends ListenerAdapter{
 	public void onChannelCreate(ChannelCreateEvent event) {
 		Guild guild = event.getGuild();
 		EmbedBuilder eb = ModlogController.baseEmbed(guild);
-		eb.setTitle("Created a new Channel, Type" + event.getChannelType().toString());
+		eb.setTitle("Created a new Channel, Type " + event.getChannelType().toString());
 		eb.setDescription("Channel Name: " + event.getChannel().getAsMention() + " \nChannel ID: " + event.getChannel().getIdLong());
 		eb.setColor(ModlogController.green);
 		ModlogController.sendMessage(eb, guild);
@@ -39,7 +39,7 @@ public class ChannelEvents extends ListenerAdapter{
 	public void onChannelDelete(ChannelDeleteEvent event) {
 		Guild guild = event.getGuild();
 		EmbedBuilder eb = ModlogController.baseEmbed(guild);
-		eb.setTitle("Deleted a Channel, Type" + event.getChannelType().toString());
+		eb.setTitle("Deleted a Channel, Type " + event.getChannelType().toString());
 		eb.setDescription("Channel Name: " + event.getChannel().getName() + " \nChannel ID: " + event.getChannel().getIdLong());
 		eb.setColor(ModlogController.red);
 		ModlogController.sendMessage(eb, guild);

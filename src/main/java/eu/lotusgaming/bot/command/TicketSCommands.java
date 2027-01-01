@@ -37,9 +37,12 @@ import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
+import net.dv8tion.jda.api.components.attachmentupload.AttachmentUpload;
 import net.dv8tion.jda.api.components.buttons.Button;
 import net.dv8tion.jda.api.components.label.Label;
+import net.dv8tion.jda.api.components.selections.EntitySelectMenu;
 import net.dv8tion.jda.api.components.selections.StringSelectMenu;
+import net.dv8tion.jda.api.components.selections.EntitySelectMenu.SelectTarget;
 import net.dv8tion.jda.api.components.textinput.TextInput;
 import net.dv8tion.jda.api.components.textinput.TextInputStyle;
 import net.dv8tion.jda.api.entities.Guild;
@@ -57,6 +60,7 @@ import net.dv8tion.jda.api.events.interaction.component.ButtonInteractionEvent;
 import net.dv8tion.jda.api.events.interaction.component.StringSelectInteractionEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
+import net.dv8tion.jda.api.interactions.FileType;
 import net.dv8tion.jda.api.modals.Modal;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 
@@ -78,11 +82,13 @@ public class TicketSCommands extends ListenerAdapter{
 					+ "We can't help you if:\n"
 					+ "1.) You don't elaborate your issue\n"
 					+ "2.) You refuse giving us all details so we can investigate properly\n"
-					+ "3.) You give us bad attitude\n"
+					+ "3.) You give us bad attitude and/or are disrespectful\n"
 					+ "\n"
 					+ "Click on one of three buttons below to open a ticket.");
 			eb.addField("General Support", "Get support for all services we do offer. All user account related inquiries you also have to submit your username.", true);
 			eb.addField("Report a user", "You get harassed, tried to be scammed or just got spammed? Please send us a screenshot as well the User ID.\nWithout evidence we won't take actions!", false);
+			eb.addField("Application", "You want to apply for a staff position, then you're right here.", false);
+			eb.addField("Partnership", "You want to partner with Lotus Gaming? Select this option and Leadership will be right with you.", false);
 			eb.addField("Premium Support", "You purchased Premium and you still didn't got the perks or have questions about a premium feature you are unsure about? You are right here. \n \n \n"
 					+ "***Our Support / Moderation Team will answer as quickly as possible. Please do not ping them, they will get back to you as soon as possible!***", false);
 			
@@ -93,7 +99,9 @@ public class TicketSCommands extends ListenerAdapter{
 				.addComponents(ActionRow.of(
 						Button.primary("gensupp", "General Support").withEmoji(Emoji.fromFormatted("<:lgc_logo:1203440133659959326>")),
 						Button.secondary("premsupp", "Premium Support").withEmoji(Emoji.fromFormatted("U+2B50")),
-						Button.danger("repuser", "Report a User").withEmoji(Emoji.fromFormatted("U+1F46E"))
+						Button.danger("repuser", "Report a User").withEmoji(Emoji.fromFormatted("U+1F46E")),
+						Button.primary("application", "Apply to the Team").withEmoji(Emoji.fromFormatted("U+1F4E5")),
+						Button.primary("partner", "Apply for Partnership").withEmoji(Emoji.fromFormatted("U+1FAF1"))
 				));
 				channel.sendMessage(mcb.build()).queue();
 				event.reply("Support Ticket Info Channel has been sent and set to " + channel.getAsMention()).queue();
@@ -101,6 +109,7 @@ public class TicketSCommands extends ListenerAdapter{
 				event.deferReply(true).queue();
 				event.getHook().sendMessage("Sorry, but the channel must be a text channel!").queue();
 			}
+
 		}else if(event.getName().equals("tickets")) {
 			event.deferReply().queue();
 			long userid = 0;
@@ -179,7 +188,7 @@ public class TicketSCommands extends ListenerAdapter{
 			}
 			List<String> history = translateIntoHumanReadableMessages(msgHistory, cfg.getString("Bot.HashPassword"));
 			EmbedBuilder eb = new EmbedBuilder();
-			eb.setColor(event.getMember().getColor());
+			eb.setColor(event.getMember().getColors().getPrimary());
 			int pin = generateChatHTMLDocument(event.getJDA(), guild, creatorId, closedById, createdAt, closedAt, topic, closeReason, history, rating, ticketId);
 			eb.setTitle("Look Up Ticket here", "http://tickets.lotuscommunity.eu/ticket-" + ticketId + "-" + pin + ".html");
 			event.getHook().sendMessageEmbeds(eb.build()).queue();
@@ -466,18 +475,63 @@ public class TicketSCommands extends ListenerAdapter{
 				}else {
 					Modal mdl = Modal.create("repusermodal", "Report a User")
 					.addComponents(
-						Label.of("UserID", TextInput.create("uid", TextInputStyle.SHORT)
-							.setPlaceholder("The UserID from the user")
-							.setRequiredRange(2, 32)
+						Label.of("User", EntitySelectMenu.create("uid", SelectTarget.USER)
+							.setPlaceholder("Select the user you want to report.")
+							.setRequiredRange(1, 1)
 							.build()),
 						Label.of("Reason", TextInput.create("reason", TextInputStyle.PARAGRAPH)
 							.setPlaceholder("A brief description what the user did.")
-							.setRequired(false)
+							.setRequired(true)
 							.setRequiredRange(0, 256)
+							.build()),
+						Label.of("Proof", AttachmentUpload.create("proof")
+							.setRequiredRange(0, 4)
+							.setRequired(false)
+							.setFileTypes(FileType.AUDIO, FileType.IMAGE, FileType.VIDEO)
 							.build())
 					).build();
 					event.replyModal(mdl).queue();
 				}
+			}
+		}else if(event.getComponentId().equals("application")){
+			boolean isBanned = false;
+			String reason = "";
+			try {
+				PreparedStatement ps = MySQL.getConnection().prepareStatement("SELECT banReason FROM bot_s_ticketban WHERE bannedId = ?");
+				ps.setLong(1, event.getMember().getIdLong());
+				ResultSet rs = ps.executeQuery();
+				if(rs.next()) {
+					isBanned = true;
+					reason = rs.getString("banReason");
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+			if(isBanned) {
+				event.deferReply(true).addContent("You're banned from the ticket system for following reason: " + reason).queue();
+			}else {
+				//TODO: Add 5 Questions for the application modal
+				event.deferReply(true).addContent("This function is not yet out. Please try again another time").queue();
+			}
+		}else if(event.getComponentId().equals("partner")) {
+			boolean isBanned = false;
+			String reason = "";
+			try {
+				PreparedStatement ps = MySQL.getConnection().prepareStatement("SELECT banReason FROM bot_s_ticketban WHERE bannedId = ?");
+				ps.setLong(1, event.getMember().getIdLong());
+				ResultSet rs = ps.executeQuery();
+				if(rs.next()) {
+					isBanned = true;
+					reason = rs.getString("banReason");
+				}
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+			if(isBanned) {
+				event.deferReply(true).addContent("You're banned from the ticket system for following reason: " + reason).queue();
+			}else {
+				//TODO: Add 5 Questions for the partnership modal
+				event.deferReply(true).addContent("This function is not yet out. Please try again another time").queue();
 			}
 		}else if(event.getComponentId().equals("closereason")) {
 			Modal mdl = Modal.create("closeticketmodal", "Close Ticket")
@@ -685,7 +739,7 @@ public class TicketSCommands extends ListenerAdapter{
 						} catch (IOException e) {
 							e.printStackTrace();
 						}
-						addMessageHistory(event.getMember().getIdLong(), event.getMessage().getContentRaw(), channel.getIdLong(), hexColor(event.getMember().getColorRaw()), cfg.getString("Bot.HashPassword"));
+						addMessageHistory(event.getMember().getIdLong(), event.getMessage().getContentRaw(), channel.getIdLong(), hexColor(event.getMember().getColors().getPrimaryRaw()), cfg.getString("Bot.HashPassword"));
 					}
 				}
 			}
@@ -790,11 +844,12 @@ public class TicketSCommands extends ListenerAdapter{
 	
 	void addTicketToDB(long creatorId, long channelid, String topic) {
 		try {
-			PreparedStatement ps = MySQL.getConnection().prepareStatement("INSERT INTO bot_s_tickets(creatorId,createdAt,topic,channelId) VALUES (?,?,?,?)");
+			PreparedStatement ps = MySQL.getConnection().prepareStatement("INSERT INTO bot_s_tickets(creatorId,createdAt,topic,channelId, msg_history) VALUES (?,?,?,?,?)");
 			ps.setLong(1, creatorId);
 			ps.setLong(2, System.currentTimeMillis());
 			ps.setString(3, topic);
 			ps.setLong(4, channelid);
+			ps.setString(5, "");
 			ps.executeUpdate();
 			nextTicketId++;
 		} catch (SQLException e) {
@@ -950,6 +1005,7 @@ public class TicketSCommands extends ListenerAdapter{
 			}else {
 				nextTicketId = 1;
 			}
+			Main.logger.info("[DEBUG] Last Ticket ID loaded: " + nextTicketId);
 			rs.close();
 			ps.close();
 		} catch (SQLException e) {
@@ -1038,7 +1094,7 @@ public class TicketSCommands extends ListenerAdapter{
 		html.append("        <div class=\"footer\">");
 		html.append("            <div class=\"footer-content\">");
 		html.append("                <p class=\"copyright\">2023 - <script>document.write(new Date().getFullYear())</script> <span id=\"currentYear\"></span> Lotus Gaming Community. All rights reserved.</p>");
-		html.append("                <p class=\"footer-info\">Designed and built with ❤️ by MauriceLPs</p>");
+		html.append("                <p class=\"footer-info\">Designed and built with ❤️ by Charlie R.</p>");
 		html.append("                <div class=\"social-icons\">");
 		
 		html.append("                    <a href=\"https://www.instagram.com/lotusgamingcommunity\" target=\"_blank\" title=\"Instagram\">");

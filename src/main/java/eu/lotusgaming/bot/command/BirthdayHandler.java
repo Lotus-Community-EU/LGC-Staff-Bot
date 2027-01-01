@@ -97,7 +97,7 @@ public class BirthdayHandler extends ListenerAdapter {
 					eb.setTitle("Upcoming Birthdays");
 					eb.setFooter(guild.getName(), guild.getIconUrl());
 					eb.setDescription(String.join("\n", birthdayList));
-					eb.setColor(member.getColor());
+					eb.setColor(member.getColors().getPrimary());
 					event.replyEmbeds(eb.build()).queue();
 				}
 			}
