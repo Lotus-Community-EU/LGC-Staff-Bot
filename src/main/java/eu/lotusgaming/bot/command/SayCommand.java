@@ -24,7 +24,7 @@ public class SayCommand extends ListenerAdapter {
 				if(useEmbed) {
 					EmbedBuilder eb = new EmbedBuilder();
 					Role role = event.getGuild().getRoleById(1203480649881886760L);
-					eb.setColor(role.getColor());
+					eb.setColor(role.getColors().getPrimary());
 					eb.setDescription(text);
 					channel.sendMessageEmbeds(eb.build()).queue();
 				}else {
