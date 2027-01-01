@@ -32,13 +32,14 @@ public class SetInfoCommand extends ListenerAdapter{
 			}
 		}else if(event.getName().equals("updateinfo")) {
 			String targetMessage = event.getOption("messageid").getAsString();
-			if(!targetMessage.matches("^[0-9]-$")){
+			if(!targetMessage.matches("\\d+")){
 				event.deferReply(true).addContent("The Message ID must be a valid number!").queue();
 				return;
 			}
 			if(event.getOption("channel").getAsChannel().getType() == ChannelType.TEXT) {
 				TextChannel targetChannel = event.getOption("channel").getAsChannel().asTextChannel();
 				info_updateBlockTeam(event.getGuild(), Long.parseLong(targetMessage), targetChannel);
+				event.deferReply().addContent("The Info Embed has been updated.").queue();
 			}else {
 				event.deferReply(true).addContent("The Channel must be a text channel!").queue();
 			}
@@ -50,14 +51,14 @@ public class SetInfoCommand extends ListenerAdapter{
 		info.add("Question: How can I add my friends in here?\nAnswer: That's easy, just use this invite link: <https://discord.gg/7XZ2AR9A9z>");
 		info.add("Question: Do you guys accept partnerships?\nAnswer: As of now, no, we don't. That might be a subject for later.\nStill want to give it a shot? Create a ticket in <#1203720766366027866> under the category **General Support**");
 		info.add("Question: I want to apply! What do I have to do now?\nAnswer: Currently, we do recruit people, however we can do it only via ticket system. Create a ticket in <#1203720766366027866> under the category **General Support**");
-		info.add("Question: Beta-Tester - I want to be one too!\nAnswer: Glad you'd like to help us, we however don't look for Beta Testers as of now.");
+		info.add("Question: Beta-Tester - I want to be one too!\nAnswer: Glad you'd like to help us, soon we'll be looking for beta testers. Stay tuned and keep an eye on our socials for updates!");
 		return info;
 	}
 	
 	void info_blockSocialMedia(TextChannel targetChannel, Guild guild) {
 		EmbedBuilder eb = new EmbedBuilder();
 		eb.setColor(Color.decode("#e53c50"));
-		eb.setThumbnail(guild.getIconUrl());
+		eb.setThumbnail("https://i.imgur.com/B5te4i0.png");
 		List<String> info = new ArrayList<>();
 		info.add("<:facebook:1298613148689109042> [Lotus Gaming Community](https://www.facebook.com/profile.php?id=61567189271322)");
 		info.add("<:instagram:1298613152866631680> [@lotuscommunityeu](https://www.instagram.com/lotuscommunityeu/)");
@@ -76,12 +77,13 @@ public class SetInfoCommand extends ListenerAdapter{
 		targetChannel.sendMessageEmbeds(eb.build()).queue();
 	}
 	
+	//sends the message initially
 	void info_blockTeam(TextChannel targetChannel, Guild guild) {
 		List<Long> staffRoles = getAllStaffRoles();
 		
 		EmbedBuilder eb = new EmbedBuilder();
 		eb.setColor(Color.decode("#e53c50"));
-		eb.setThumbnail(guild.getIconUrl());
+		eb.setThumbnail("https://i.imgur.com/B5te4i0.png");
 		eb.setTitle("Our Staff Team");
 		for(long l : staffRoles) {
 			Role role = guild.getRoleById(l);
@@ -95,6 +97,7 @@ public class SetInfoCommand extends ListenerAdapter{
 		targetChannel.sendMessageEmbeds(eb.build()).queue();
 	}
 	
+	//updates the embed with the current staff members in the guild
 	void info_updateBlockTeam(Guild guild, long messageId, TextChannel targetChannel) {
 		targetChannel.retrieveMessageById(messageId).queue(message -> {
 			EmbedBuilder eb = new EmbedBuilder(message.getEmbeds().get(0));

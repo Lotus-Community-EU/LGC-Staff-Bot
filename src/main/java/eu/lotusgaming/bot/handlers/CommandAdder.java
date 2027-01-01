@@ -90,7 +90,7 @@ public class CommandAdder {
 					Commands.slash("updateinfo", "Updates Team Embed")
 					.setContexts(InteractionContextType.GUILD)
 					.addOption(OptionType.CHANNEL, "channel", "The channel where the info has been sent in", true)
-					.addOption(OptionType.NUMBER, "messageid", "The Message-Snowflake-ID of that Teamembed", true)
+					.addOption(OptionType.STRING, "messageid", "The Message-Snowflake-ID of that Teamembed", true)
 					.setDefaultPermissions(DefaultMemberPermissions.enabledFor(Permission.ADMINISTRATOR)),
 					
 					Commands.slash("kick", "Kicks a member")
