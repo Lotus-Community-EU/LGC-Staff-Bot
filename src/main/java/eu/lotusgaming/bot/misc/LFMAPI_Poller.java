@@ -78,7 +78,7 @@ public class LFMAPI_Poller extends TimerTask {
             JsonElement songData = RestClient.getJson(baseUrl + "/current_song");
             int id = songData.getAsJsonObject().get("id").getAsInt();
             String title = songData.getAsJsonObject().get("title").getAsString();
-            String album = songData.getAsJsonObject().get("album").getAsString();
+            String album = songData.getAsJsonObject().get("album").isJsonNull() ? "Not Available" : songData.getAsJsonObject().get("album").getAsString();
             int length = songData.getAsJsonObject().get("length").getAsInt();
             String artist = songData.getAsJsonObject().get("artist").getAsJsonObject().get("name").getAsString();
             int releaseYear = songData.getAsJsonObject().get("releaseyear").isJsonNull() ? 0 : songData.getAsJsonObject().get("releaseyear").getAsInt();
@@ -101,7 +101,7 @@ public class LFMAPI_Poller extends TimerTask {
             pastSongs.getAsJsonArray().forEach(song -> {
                 int id = song.getAsJsonObject().get("id").getAsInt();
                 String title = song.getAsJsonObject().get("title").getAsString();
-                String album = song.getAsJsonObject().get("album").getAsString();
+                String album = song.getAsJsonObject().get("album").isJsonNull() ? "Not Available" : song.getAsJsonObject().get("album").getAsString();
                 int length = song.getAsJsonObject().get("length").getAsInt();
                 String artist = song.getAsJsonObject().get("artist").getAsJsonObject().get("name").getAsString();
                 int releaseYear = song.getAsJsonObject().get("releaseyear").isJsonNull() ? 0 : song.getAsJsonObject().get("releaseyear").getAsInt();
